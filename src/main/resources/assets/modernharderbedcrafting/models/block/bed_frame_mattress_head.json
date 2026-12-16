@@ -1,0 +1,60 @@
+{
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "modernharderbedcrafting:block/bed_frame_mattress",
+		"particle": "minecraft:block/oak_planks"
+	},
+	"elements": [
+		{
+			"from": [13, 0, 0],
+			"to": [16, 3, 3],
+			"rotation": {"angle": 0, "axis": "x", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [13.25, 5.25, 14, 6], "texture": "#0"},
+				"east": {"uv": [14, 5.25, 13.25, 6], "texture": "#0"},
+				"south": {"uv": [14.75, 5.25, 14, 6], "texture": "#0"},
+				"west": {"uv": [14, 3.75, 14.75, 4.5], "texture": "#0"},
+				"up": {"uv": [11, 5.5, 9.5, 4], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [14, 4.5, 14.75, 5.25], "rotation": 180, "texture": "#0"}
+			}
+		},
+		{
+			"from": [0, 0, 0],
+			"to": [3, 3, 3],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [12.5, 5.25, 13.25, 6], "texture": "#0"},
+				"east": {"uv": [14.75, 5.25, 14, 6], "texture": "#0"},
+				"south": {"uv": [14, 5.25, 14.75, 6], "texture": "#0"},
+				"west": {"uv": [13.25, 5.25, 14, 6], "texture": "#0"},
+				"up": {"uv": [12.5, 5.5, 11, 4], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [14, 5.25, 14.75, 4.5], "rotation": 270, "texture": "#0"}
+			}
+		},
+		{
+			"from": [0, 3, 0],
+			"to": [16, 5, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [5.5, 0.5, 1.5, 0], "texture": "#0"},
+				"east": {"uv": [0.5, 1.5, 0, 5.5], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [1.5, 0.5, 5.5, 0], "texture": "#0"},
+				"west": {"uv": [0.5, 5.5, 0, 1.5], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [8, 8, 0, 0], "rotation": 180, "texture": "#0"},
+				"down": {"uv": [7, 1.5, 11, 5.5], "rotation": 180, "texture": "#0"}
+			}
+		},
+		{
+			"from": [0, 5, 0],
+			"to": [16, 9, 16],
+			"faces": {
+				"north": {"uv": [1.5, 1.5, 5.5, 0.5], "texture": "#0"},
+				"east": {"uv": [1.5, 1.5, 0.5, 5.5], "rotation": 90, "texture": "#0"},
+				"south": {"uv": [1.5, 1.5, 5.5, 0.5], "texture": "#0"},
+				"west": {"uv": [5.5, 5.5, 6.5, 1.5], "rotation": 90, "texture": "#0"},
+				"up": {"uv": [5.5, 1.5, 1.5, 5.5], "texture": "#0"},
+				"down": {"uv": [0, 0, 8, 8], "texture": "#0"}
+			}
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "misc",
+    "pattern":  [
+                    "BBB",
+                    "L L"
+                ],
+    "key":  {
+                "B":  {
+                          "item":  "modernharderbedcrafting:bed_frame_base"
+                      },
+                "L":  {
+                          "item":  "modernharderbedcrafting:bed_frame_leg"
+                      }
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "modernharderbedcrafting:bed_frame"
+               }
+}

@@ -1,0 +1,24 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "misc",
+    "pattern":  [
+                    "FFS",
+                    "PPS",
+                    "FFS"
+                ],
+    "key":  {
+                "F":  {
+                          "item":  "modernharderbedcrafting:bed_fabric"
+                      },
+                "P":  {
+                          "item":  "modernharderbedcrafting:padded_wool"
+                      },
+                "S":  {
+                          "item":  "minecraft:string"
+                      }
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "modernharderbedcrafting:bed_pillow"
+               }
+}

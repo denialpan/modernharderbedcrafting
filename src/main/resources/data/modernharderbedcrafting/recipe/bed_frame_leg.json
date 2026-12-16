@@ -1,0 +1,21 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "misc",
+    "pattern":  [
+                    "FIF",
+                    "FIF",
+                    "FIF"
+                ],
+    "key":  {
+                "F":  {
+                          "tag":  "minecraft:wooden_fences"
+                      },
+                "I":  {
+                          "item":  "minecraft:iron_ingot"
+                      }
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "modernharderbedcrafting:bed_frame_leg"
+               }
+}

@@ -1,0 +1,21 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "misc",
+    "pattern":  [
+                    "FFF",
+                    "WWW",
+                    "FFF"
+                ],
+    "key":  {
+                "F":  {
+                          "item":  "modernharderbedcrafting:bed_fabric"
+                      },
+                "W":  {
+                          "item":  "minecraft:yellow_wool"
+                      }
+            },
+    "result":  {
+                   "count":  1,
+                   "id":  "modernharderbedcrafting:bed_blanket_yellow"
+               }
+}

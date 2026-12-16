@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "C": {
+      "item": "modernharderbedcrafting:tattered_cloth"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "modernharderbedcrafting:bed_fabric"
+  }
+}

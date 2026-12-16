@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "modernharderbedcrafting:item/wet_tattered_cloth"
+  }
+}
