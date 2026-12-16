@@ -38,7 +38,11 @@ import java.util.UUID;
 @EventBusSubscriber(modid = ModernHarderBedCrafting.MODID)
 public final class ClothInteractions {
     private static final float ZOMBIE_CLOTH_DROP_CHANCE = 0.55F;
-    private static final int DRYING_DURATION_TICKS = 1200;
+    private static final int WATER_MIXING_DURATION_TICKS = 1200;
+    private static final int DRYING_DURATION_TICKS = 24000;
+    private static final long DAY_LENGTH = 24000L;
+    private static final long DRYING_DAY_START = 1000L;
+    private static final long DRYING_DAY_END = 13000L;
 
     // Keys from the original ItemEntity implementation are retained for save migration.
     private static final String LEGACY_DRYING_MARKER = ModernHarderBedCrafting.MODID + ":drying_cloth";
@@ -47,6 +51,8 @@ public final class ClothInteractions {
     private static final String CLOTH_STATION = ModernHarderBedCrafting.MODID + ":cloth_station";
     private static final String CLOTH_READY = ModernHarderBedCrafting.MODID + ":cloth_ready";
     private static final String DISPLAY_UUID = ModernHarderBedCrafting.MODID + ":cloth_display";
+    private static final String WATER_MIXING_TICKS = ModernHarderBedCrafting.MODID + ":water_mixing_ticks";
+    private static final String LAST_OBSERVED_DAY_TIME = ModernHarderBedCrafting.MODID + ":last_observed_day_time";
 
     private ClothInteractions() {
     }
@@ -97,11 +103,10 @@ public final class ClothInteractions {
     }
 
     @SubscribeEvent
-    public static void collectDryCloth(PlayerInteractEvent.EntityInteract event) {
+    public static void collectDisplayedCloth(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getTarget() instanceof Interaction interaction)
                 || !(event.getLevel() instanceof ServerLevel level)
-                || !interaction.getPersistentData().getBoolean(CLOTH_STATION)
-                || !interaction.getPersistentData().getBoolean(CLOTH_READY)) {
+                || !interaction.getPersistentData().getBoolean(CLOTH_STATION)) {
             return;
         }
 
@@ -109,7 +114,10 @@ public final class ClothInteractions {
         event.setCancellationResult(InteractionResult.SUCCESS);
 
         Player player = event.getEntity();
-        ItemStack cloth = new ItemStack(ModItems.TATTERED_CLOTH.get());
+        boolean ready = interaction.getPersistentData().getBoolean(CLOTH_READY);
+        ItemStack cloth = new ItemStack(ready
+                ? ModItems.TATTERED_CLOTH.get()
+                : ModItems.WET_TATTERED_CLOTH.get());
         if (!player.getInventory().add(cloth) && !cloth.isEmpty()) {
             player.drop(cloth, false);
         }
@@ -127,6 +135,7 @@ public final class ClothInteractions {
                 zombieCloth.getZ());
         FluidState fluidState = level.getFluidState(waterPos);
         if (!fluidState.is(FluidTags.WATER) || !fluidState.isSource()) {
+            zombieCloth.getPersistentData().remove(WATER_MIXING_TICKS);
             return;
         }
 
@@ -140,8 +149,16 @@ public final class ClothInteractions {
                 .findFirst()
                 .orElse(null);
         if (charcoal == null) {
+            zombieCloth.getPersistentData().remove(WATER_MIXING_TICKS);
             return;
         }
+
+        int mixingTicks = zombieCloth.getPersistentData().getInt(WATER_MIXING_TICKS) + 1;
+        if (mixingTicks < WATER_MIXING_DURATION_TICKS) {
+            zombieCloth.getPersistentData().putInt(WATER_MIXING_TICKS, mixingTicks);
+            return;
+        }
+        zombieCloth.getPersistentData().remove(WATER_MIXING_TICKS);
 
         int resultCount = Math.min(zombieCloth.getItem().getCount(), charcoal.getItem().getCount());
         consume(zombieCloth, resultCount);
@@ -193,6 +210,7 @@ public final class ClothInteractions {
         interaction.getPersistentData().putInt(DRYING_TICKS, Math.max(0, elapsedTicks));
         interaction.getPersistentData().putLong(DRYING_LOG_POS, logPos.asLong());
         interaction.getPersistentData().putUUID(DISPLAY_UUID, display.getUUID());
+        interaction.getPersistentData().putLong(LAST_OBSERVED_DAY_TIME, serverLevel.getDayTime());
         serverLevel.addFreshEntity(interaction);
     }
 
@@ -214,14 +232,57 @@ public final class ClothInteractions {
             return;
         }
 
-        int dryingTicks = interaction.getPersistentData().getInt(DRYING_TICKS) + 1;
+        long eligibleTicks = getElapsedEligibleDryingTicks(level, interaction);
+        if (eligibleTicks <= 0L) {
+            return;
+        }
+
+        long dryingTicks = interaction.getPersistentData().getInt(DRYING_TICKS) + eligibleTicks;
         if (dryingTicks >= DRYING_DURATION_TICKS) {
             display.getSlot(0).set(new ItemStack(ModItems.TATTERED_CLOTH.get()));
             interaction.getPersistentData().putBoolean(CLOTH_READY, true);
             interaction.getPersistentData().remove(DRYING_TICKS);
+            interaction.getPersistentData().remove(LAST_OBSERVED_DAY_TIME);
         } else {
-            interaction.getPersistentData().putInt(DRYING_TICKS, dryingTicks);
+            interaction.getPersistentData().putInt(DRYING_TICKS, (int) dryingTicks);
         }
+    }
+
+    private static long getElapsedEligibleDryingTicks(ServerLevel level, Interaction interaction) {
+        CompoundTag data = interaction.getPersistentData();
+        long currentTime = level.getDayTime();
+        if (!data.contains(LAST_OBSERVED_DAY_TIME)) {
+            data.putLong(LAST_OBSERVED_DAY_TIME, currentTime);
+            return isDryingTime(currentTime) ? 1L : 0L;
+        }
+
+        long previousTime = data.getLong(LAST_OBSERVED_DAY_TIME);
+        data.putLong(LAST_OBSERVED_DAY_TIME, currentTime);
+        if (currentTime > previousTime) {
+            return eligibleTicksThrough(currentTime) - eligibleTicksThrough(previousTime);
+        }
+
+        // Preserve normal drying when daylight is frozen, but never award a backwards time jump.
+        return isDryingTime(currentTime) ? 1L : 0L;
+    }
+
+    private static long eligibleTicksThrough(long absoluteDayTime) {
+        if (absoluteDayTime < 0L) {
+            return 0L;
+        }
+
+        long fullDays = Math.floorDiv(absoluteDayTime, DAY_LENGTH);
+        long timeOfDay = Math.floorMod(absoluteDayTime, DAY_LENGTH);
+        long eligiblePerDay = DRYING_DAY_END - DRYING_DAY_START + 1L;
+        long partialDay = timeOfDay < DRYING_DAY_START
+                ? 0L
+                : Math.min(timeOfDay, DRYING_DAY_END) - DRYING_DAY_START + 1L;
+        return fullDays * eligiblePerDay + partialDay;
+    }
+
+    private static boolean isDryingTime(long absoluteDayTime) {
+        long timeOfDay = Math.floorMod(absoluteDayTime, DAY_LENGTH);
+        return timeOfDay >= DRYING_DAY_START && timeOfDay <= DRYING_DAY_END;
     }
 
     private static void positionDisplay(Display.ItemDisplay display, BlockPos logPos) {
