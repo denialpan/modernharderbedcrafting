@@ -2,7 +2,9 @@
   "required": true,
   "package": "com.ddd.modernharderbedcrafting.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "CreateFanDryingMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

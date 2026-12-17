@@ -32,6 +32,6 @@
     "item.modernharderbedcrafting.wet_tattered_cloth": "Wet Tattered Cloth",
     "item.modernharderbedcrafting.tattered_cloth": "Tattered Cloth",
     "jei.modernharderbedcrafting.wet_tattered_cloth.description": "Throw Zombie Cloth and Charcoal together in water",
-    "jei.modernharderbedcrafting.tattered_cloth.description": "Put Wet Tattered Cloth on Stripped Log/Wood to dry during the day",
+    "jei.modernharderbedcrafting.tattered_cloth.description": "Put Wet Tattered Cloth on Stripped Log/Wood or a Create Depot to dry during the day",
     "jei.modernharderbedcrafting.in_world_transformation": "In-World Transformation"
 }
