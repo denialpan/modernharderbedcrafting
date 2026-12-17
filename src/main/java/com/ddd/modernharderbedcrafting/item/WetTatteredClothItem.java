@@ -18,7 +18,7 @@ public final class WetTatteredClothItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         if (context.getClickedFace() != net.minecraft.core.Direction.UP
-                || !ClothInteractions.isDryingSurface(context.getLevel().getBlockState(context.getClickedPos()))) {
+                || !ClothInteractions.isStrippedLog(context.getLevel().getBlockState(context.getClickedPos()))) {
             return InteractionResult.PASS;
         }
 

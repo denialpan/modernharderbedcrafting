@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -27,7 +26,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -130,34 +128,6 @@ public final class ClothInteractions {
                 SoundSource.PLAYERS, 0.3F, 1.0F);
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void placeClothOnCreateDepot(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getFace() != net.minecraft.core.Direction.UP
-                || !isCreateDepot(event.getLevel().getBlockState(event.getPos()))
-                || !event.getItemStack().is(ModItems.WET_TATTERED_CLOTH.get())) {
-            return;
-        }
-
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
-        if (event.getLevel().isClientSide) {
-            return;
-        }
-
-        if (!isCreateDepotEmpty(event.getLevel(), event.getPos())
-                || hasClothStation(event.getLevel(), event.getPos())) {
-            return;
-        }
-
-        ItemStack heldStack = event.getItemStack();
-        if (!event.getEntity().getAbilities().instabuild) {
-            heldStack.shrink(1);
-        }
-        beginDrying(event.getLevel(), event.getPos(), 0);
-        event.getLevel().playSound(null, event.getPos(), SoundEvents.WOOL_PLACE,
-                SoundSource.BLOCKS, 1.0F, 1.0F);
-    }
-
     private static void tryWaterMixing(ServerLevel level, ItemEntity zombieCloth) {
         BlockPos waterPos = BlockPos.containing(
                 zombieCloth.getX(),
@@ -218,7 +188,7 @@ public final class ClothInteractions {
     }
 
     public static void beginDrying(Level level, BlockPos logPos, int elapsedTicks) {
-        if (!(level instanceof ServerLevel serverLevel) || !isDryingSurface(level.getBlockState(logPos))) {
+        if (!(level instanceof ServerLevel serverLevel) || !isStrippedLog(level.getBlockState(logPos))) {
             return;
         }
 
@@ -247,7 +217,7 @@ public final class ClothInteractions {
     private static void tickClothStation(ServerLevel level, Interaction interaction) {
         BlockPos logPos = BlockPos.of(interaction.getPersistentData().getLong(DRYING_LOG_POS));
         Display.ItemDisplay display = getDisplay(level, interaction);
-        if (!isDryingSurface(level.getBlockState(logPos))) {
+        if (!isStrippedLog(level.getBlockState(logPos))) {
             releaseStationItem(level, interaction, display, logPos);
             return;
         }
@@ -377,33 +347,4 @@ public final class ClothInteractions {
                 && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().startsWith("stripped_");
     }
 
-    public static boolean isDryingSurface(BlockState state) {
-        return isStrippedLog(state) || isCreateDepot(state);
-    }
-
-    private static boolean isCreateDepot(BlockState state) {
-        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return blockId.getNamespace().equals("create") && blockId.getPath().equals("depot");
-    }
-
-    private static boolean isCreateDepotEmpty(Level level, BlockPos pos) {
-        Object blockEntity = level.getBlockEntity(pos);
-        if (blockEntity == null) {
-            return false;
-        }
-        try {
-            Object heldItem = blockEntity.getClass().getMethod("getHeldItem").invoke(blockEntity);
-            return heldItem instanceof ItemStack stack && stack.isEmpty();
-        } catch (ReflectiveOperationException ignored) {
-            return false;
-        }
-    }
-
-    private static boolean hasClothStation(Level level, BlockPos pos) {
-        AABB searchArea = new AABB(pos).inflate(0.1, 0.5, 0.1);
-        return !level.getEntitiesOfClass(
-                Interaction.class,
-                searchArea,
-                interaction -> interaction.getPersistentData().getBoolean(CLOTH_STATION)).isEmpty();
-    }
 }

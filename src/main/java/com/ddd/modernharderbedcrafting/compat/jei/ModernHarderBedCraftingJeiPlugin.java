@@ -46,7 +46,7 @@ public final class ModernHarderBedCraftingJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         List<ItemStack> strippedLogs = BuiltInRegistries.BLOCK.stream()
-                .filter(block -> ClothInteractions.isDryingSurface(block.defaultBlockState()))
+                .filter(block -> ClothInteractions.isStrippedLog(block.defaultBlockState()))
                 .map(block -> new ItemStack(block.asItem()))
                 .filter(stack -> !stack.isEmpty())
                 .toList();
